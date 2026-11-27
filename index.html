@@ -205,8 +205,7 @@ footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
       <section class="card" aria-labelledby="h-info">
         <h2 id="h-info"><span class="step">3</span>Info till alla</h2>
         <div class="field-grid">
-          <div class="field"><label for="budget">Budget</label><input type="text" id="budget" placeholder="t.ex. 200 kr"></div>
-          <div class="field"><label for="date">Utdelning</label><input type="text" id="date" placeholder="t.ex. Videosamtal 20 dec"></div>
+          <div class="field full"><label for="budget">Budget</label><input type="text" id="budget" placeholder="t.ex. 200 kr"></div>
           <div class="field full"><label for="msg">Hälsning från tomten</label><textarea id="msg" rows="2" maxlength="200" placeholder="t.ex. Hemmagjort är extra plus!"></textarea></div>
           <div class="field full">
             <label for="baseurl">Sidans delade länk</label>
@@ -356,7 +355,7 @@ footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
   /* ---------- Arrangörsvy ---------- */
   function showOrganizer() {
     $("organizer").hidden = false;
-    var state = { names: ["", "", "", "", "", "", "", ""], excl: [], budget: "", date: "", msg: "", baseurl: "" };
+    var state = { names: ["", "", "", "", "", "", "", ""], excl: [], budget: "", msg: "", baseurl: "" };
     try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved && saved.names) state = Object.assign(state, saved); } catch (e) {}
     if (!state.baseurl && /^https?:/.test(location.href)) state.baseurl = location.href.split("#")[0];
 
@@ -398,7 +397,7 @@ footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
         row.appendChild(a); row.appendChild(mid); row.appendChild(b); row.appendChild(del); box.appendChild(row);
       });
     }
-    ["budget", "date", "msg", "baseurl"].forEach(function (k) {
+    ["budget", "msg", "baseurl"].forEach(function (k) {
       var el = $(k); el.value = state[k] || "";
       el.addEventListener("input", function () { state[k] = el.value; save(); });
     });
@@ -423,7 +422,7 @@ footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
       copied = {};
       var box = $("results"); box.innerHTML = "";
       names.forEach(function (g, i) {
-        var link = base + "#" + encode({ g: g, r: recv[i], b: state.budget.trim(), d: state.date.trim(), m: state.msg.trim() });
+        var link = base + "#" + encode({ g: g, r: recv[i], b: state.budget.trim(), m: state.msg.trim() });
         var text = "Hej " + g + "! 🎅 Här är din lapp till hemliga tomten. Öppna den när ingen tittar: " + link;
         var row = document.createElement("div"); row.className = "result";
         var gift = document.createElement("span"); gift.className = "gift"; gift.textContent = "🎁"; gift.setAttribute("aria-hidden", "true");
