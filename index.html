@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hemlig tomte</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: en smal kolumn "tomtebrev" mot en snöig vinternatt; arrangörsvy i tre steg, mottagarvy = paket att öppna. Medvetet ett enda mörkt tema. */
+:root {
+  --night: #0d1f2a;
+  --night-2: #13303a;
+  --pine: #1d4a3f;
+  --snow: #f4f7fb;
+  --snow-dim: #b9c8d0;
+  --berry: #e2474b;
+  --berry-dark: #b8323a;
+  --gold: #f2c14e;
+  --card: rgba(255,255,255,0.06);
+  --line: rgba(255,255,255,0.14);
+  --font-display: "Mountains of Christmas", "Comic Sans MS", cursive;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+html, body { min-height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% -10%, var(--pine) 0%, var(--night-2) 40%, var(--night) 80%) fixed, var(--night);
+  color: var(--snow);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 640px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 4rem;
+  display: flex; flex-direction: column; gap: 1.5rem;
+}
+header { text-align: center; display: flex; flex-direction: column; gap: .25rem; }
+h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(2.6rem, 9vw, 3.8rem); line-height: 1.05; margin: 0;
+  color: var(--snow); text-shadow: 0 3px 0 var(--berry-dark);
+  text-wrap: balance;
+}
+.tag { color: var(--snow-dim); margin: 0; }
+h2 {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; margin: 0; line-height: 1.1;
+  display: flex; align-items: center; gap: .5rem;
+}
+.step {
+  display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--berry); color: var(--snow); font-family: var(--font-body); font-weight: 800; font-size: .95rem;
+  flex: none;
+}
+section.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 1.25rem; display: flex; flex-direction: column; gap: .9rem;
+  backdrop-filter: blur(3px);
+}
+.hint { color: var(--snow-dim); font-size: .92rem; margin: 0; }
+label { font-weight: 600; font-size: .92rem; }
+input[type=text], input[type=url], select, textarea {
+  width: 100%; min-width: 0; font: inherit; color: var(--snow);
+  background: rgba(0,0,0,0.25); border: 1px solid var(--line); border-radius: 10px;
+  padding: .6rem .75rem;
+}
+input::placeholder, textarea::placeholder { color: rgba(244,247,251,0.4); }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+.names { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
+@media (max-width: 480px) { .names { grid-template-columns: 1fr; } }
+.name-row { display: flex; gap: .4rem; align-items: center; }
+.name-row .num { color: var(--gold); font-weight: 800; width: 1.4rem; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.icon-btn {
+  flex: none; width: 2.2rem; height: 2.2rem; border-radius: 10px; border: 1px solid var(--line);
+  background: transparent; color: var(--snow-dim); cursor: pointer; font-size: 1.1rem; line-height: 1;
+}
+.icon-btn:hover { color: var(--berry); border-color: var(--berry); }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.row > * { min-width: 0; }
+.excl-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; gap: .4rem; align-items: center; }
+.excl-row span { color: var(--snow-dim); font-size: .9rem; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
+@media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+button.btn {
+  font: inherit; font-weight: 800; cursor: pointer; border-radius: 999px; padding: .65rem 1.2rem;
+  border: 1px solid var(--line); background: transparent; color: var(--snow);
+}
+button.btn:hover { border-color: var(--snow); }
+button.primary {
+  background: var(--berry); border-color: var(--berry); color: var(--snow);
+  font-size: 1.15rem; padding: .85rem 1.6rem; box-shadow: 0 4px 0 var(--berry-dark);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+button.primary:hover { border-color: var(--berry); background: #ea5559; }
+button.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--berry-dark); }
+.center { display: flex; justify-content: center; }
+.error {
+  background: rgba(226,71,75,0.15); border: 1px solid var(--berry); color: var(--snow);
+  border-radius: 12px; padding: .7rem .9rem; margin: 0;
+}
+.results { display: flex; flex-direction: column; gap: .6rem; }
+.result {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .75rem; align-items: center;
+  padding: .7rem .8rem; border-radius: 12px; background: rgba(0,0,0,0.22); border: 1px solid var(--line);
+}
+.result .gift { font-size: 1.5rem; }
+.result .who { font-weight: 800; }
+.result .link { font-size: .78rem; color: var(--snow-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result.copied { border-color: var(--gold); }
+.result.copied .gift::after { content: "✓"; color: var(--gold); font-size: .9rem; margin-left: 2px; }
+.warn {
+  border-left: 4px solid var(--gold); background: rgba(242,193,78,0.08);
+  padding: .6rem .8rem; border-radius: 0 10px 10px 0; margin: 0; font-size: .92rem;
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  background: var(--gold); color: var(--night); font-weight: 800; padding: .55rem 1.1rem; border-radius: 999px;
+  z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+}
+footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
+
+/* Mottagarvy */
+.reveal { text-align: center; align-items: center; padding-block: 1.75rem; }
+.reveal .hello { font-family: var(--font-display); font-size: 2.2rem; margin: 0; line-height: 1.1; }
+.present {
+  position: relative; width: 190px; height: 190px; margin: 1rem auto .5rem; cursor: pointer;
+  background: none; border: 0; padding: 0;
+}
+.present .box {
+  position: absolute; left: 15px; right: 15px; bottom: 0; height: 120px; border-radius: 10px;
+  background: var(--berry); box-shadow: inset 0 -10px 0 rgba(0,0,0,.15);
+}
+.present .lid {
+  position: absolute; left: 5px; right: 5px; top: 40px; height: 38px; border-radius: 10px;
+  background: #ef5a5e; box-shadow: 0 4px 0 var(--berry-dark);
+  transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .7s ease;
+  transform-origin: 20% 100%;
+}
+.present .ribbon-v { position: absolute; left: 50%; width: 22px; margin-left: -11px; top: 40px; bottom: 0; background: var(--gold); border-radius: 3px; }
+.present .bow { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 2.6rem; line-height: 1; transition: transform .7s ease, opacity .5s ease; }
+.present:hover .box, .present:hover .lid { filter: brightness(1.07); }
+.present.wiggle { animation: wiggle .5s ease; }
+@keyframes wiggle { 0%,100%{transform:rotate(0)} 20%{transform:rotate(-7deg)} 40%{transform:rotate(6deg)} 60%{transform:rotate(-4deg)} 80%{transform:rotate(2deg)} }
+.present.open .lid { transform: translate(40px,-70px) rotate(35deg); opacity: 0; }
+.present.open .bow { transform: translate(-50%,-90px) rotate(-30deg); opacity: 0; }
+.present.open .ribbon-v { opacity: .25; }
+.present-hint { color: var(--gold); font-weight: 800; margin: 0; }
+.match {
+  font-family: var(--font-display); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1.05; margin: 0;
+  color: var(--gold); text-shadow: 0 3px 0 rgba(0,0,0,.35);
+  animation: pop .6s cubic-bezier(.2,1.6,.4,1);
+  overflow-wrap: anywhere;
+}
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.details { display: flex; flex-direction: column; gap: .35rem; margin-top: .5rem; }
+.details p { margin: 0; }
+.pill { display: inline-block; padding: .2rem .7rem; border-radius: 999px; background: rgba(242,193,78,.15); border: 1px solid rgba(242,193,78,.4); color: var(--gold); font-weight: 700; font-size: .92rem; }
+.note { font-style: italic; color: var(--snow-dim); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="wrap" id="app">
+  <!-- Arrangörsvy -->
+  <div id="organizer" hidden>
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+      <header>
+        <h1>Hemlig tomte</h1>
+        <p class="tag">Lottning på distans. Varje person får en egen länk och ser bara sin egen lapp.</p>
+      </header>
+
+      <section class="card" aria-labelledby="h-names">
+        <h2 id="h-names"><span class="step">1</span>Vilka är med?</h2>
+        <p class="hint">Tomma rader räknas inte. Väntar ni på svar från någon? Lägg till namnet när du vet. Namnen sparas i den här webbläsaren tills dess.</p>
+        <div class="names" id="names"></div>
+        <div class="row"><button class="btn" id="add-name" type="button">+ Lägg till person</button></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-excl">
+        <h2 id="h-excl"><span class="step">2</span>Undantag <span class="hint" style="font-family:var(--font-body);font-size:.9rem">(valfritt)</span></h2>
+        <p class="hint">Par som inte ska dra varandra, till exempel sambos. Gäller åt båda hållen.</p>
+        <div id="excls" style="display:flex;flex-direction:column;gap:.5rem"></div>
+        <div class="row"><button class="btn" id="add-excl" type="button">+ Lägg till undantag</button></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-info">
+        <h2 id="h-info"><span class="step">3</span>Info till alla</h2>
+        <div class="field-grid">
+          <div class="field"><label for="budget">Budget</label><input type="text" id="budget" placeholder="t.ex. 200 kr"></div>
+          <div class="field"><label for="date">Utdelning</label><input type="text" id="date" placeholder="t.ex. Videosamtal 20 dec"></div>
+          <div class="field full"><label for="msg">Hälsning från tomten</label><textarea id="msg" rows="2" maxlength="200" placeholder="t.ex. Hemmagjort är extra plus!"></textarea></div>
+          <div class="field full">
+            <label for="baseurl">Sidans delade länk</label>
+            <input type="url" id="baseurl" placeholder="Klistra in den publika länken till den här sidan">
+            <p class="hint">Länken du får när du delar sidan publikt. Allas personliga länkar bygger på den.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="error" id="err" role="alert" hidden></p>
+      <div class="center"><button class="btn primary" id="draw" type="button">🎅 Dra lappar ur tomtesäcken</button></div>
+
+      <section class="card" id="result-card" aria-labelledby="h-res" hidden>
+        <h2 id="h-res"><span class="step">4</span>Skicka ut lapparna</h2>
+        <p class="warn"><strong>Inte tjuvkika!</strong> Öppna inte länkarna själv, förutom din egen. Klicka på <em>Kopiera</em> och klistra in i ett sms till rätt person.</p>
+        <div class="results" id="results"></div>
+        <div class="row" style="justify-content:space-between">
+          <span class="hint" id="copied-count"></span>
+          <button class="btn" id="redraw" type="button">Lotta om</button>
+        </div>
+        <p class="hint">Om du lottar om blir alla gamla länkar fel. Skicka då ut nya länkar till alla.</p>
+      </section>
+
+      <footer>Ingen kan dra sig själv. Lottningen sparas ingenstans; den finns bara i länkarna.</footer>
+    </div>
+  </div>
+
+  <!-- Mottagarvy -->
+  <div id="recipient" hidden>
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+      <header><h1>Hemlig tomte</h1></header>
+      <section class="card reveal">
+        <p class="hello" id="hello"></p>
+        <p class="hint" id="pre-hint">Tomten har lämnat ett paket till dig. Se till att ingen tittar över axeln!</p>
+        <button class="present" id="present" type="button" aria-label="Öppna paketet">
+          <span class="box"></span><span class="ribbon-v"></span><span class="lid"></span><span class="bow">🎀</span>
+        </button>
+        <p class="present-hint" id="tap-hint">Tryck för att öppna</p>
+        <div id="revealed" hidden style="display:flex;flex-direction:column;gap:.4rem;align-items:center">
+          <p class="hint" style="margin:0">Du ska ge en julklapp till</p>
+          <p class="match" id="match"></p>
+          <div class="details" id="details"></div>
+        </div>
+      </section>
+      <section class="card" id="bad-link" hidden>
+        <h2>Hmm, lappen gick sönder</h2>
+        <p class="hint">Länken verkar inte vara hel. Kopiera hela länken från meddelandet igen, eller be arrangören skicka den på nytt.</p>
+      </section>
+      <footer>Håll det hemligt till utdelningen 🤫</footer>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE = "hemlig-tomte-utkast-v1";
+
+  /* ---------- Kodning av länkar (bara hex-tecken i #-delen) ---------- */
+  function toHex(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0"); return s; }
+  function fromHex(h) { if (!/^[0-9a-f]*$/.test(h) || h.length % 2) throw new Error("hex"); var b = new Uint8Array(h.length / 2); for (var i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; }
+  function encode(obj) {
+    var data = new TextEncoder().encode(JSON.stringify(obj));
+    var key = new Uint8Array(4); crypto.getRandomValues(key);
+    var out = new Uint8Array(data.length);
+    for (var i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % 4] ^ ((i * 37) & 255);
+    return "t" + toHex(key) + toHex(out);
+  }
+  function decode(code) {
+    if (code.charAt(0) !== "t") throw new Error("prefix");
+    var key = fromHex(code.substr(1, 8)), data = fromHex(code.substr(9));
+    var out = new Uint8Array(data.length);
+    for (var i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % 4] ^ ((i * 37) & 255);
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+
+  /* ---------- Lottning ---------- */
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var r = new Uint32Array(1); crypto.getRandomValues(r);
+      var j = r[0] % (i + 1); var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function drawLots(names, forbidden) {
+    for (var attempt = 0; attempt < 20000; attempt++) {
+      var recv = shuffle(names.slice()), ok = true;
+      for (var i = 0; i < names.length && ok; i++) {
+        if (recv[i] === names[i] || forbidden[names[i] + "\u0000" + recv[i]]) ok = false;
+      }
+      if (ok) return recv;
+    }
+    return null;
+  }
+
+  /* ---------- Snö ---------- */
+  (function snow() {
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var c = $("snow"), ctx = c.getContext("2d"), flakes = [], w, h;
+    function size() { w = c.width = innerWidth; h = c.height = innerHeight; }
+    size(); addEventListener("resize", size);
+    var n = Math.min(120, Math.round(innerWidth / 8));
+    for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2 });
+    function frame() {
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = "rgba(244,247,251,0.75)";
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reduce) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .4; if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; } }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
+  function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 1800); }
+
+  /* ---------- Mottagarvy ---------- */
+  function showRecipient(code) {
+    $("recipient").hidden = false;
+    var p;
+    try { p = decode(code); if (!p.g || !p.r) throw 0; } catch (e) {
+      document.querySelector("#recipient .reveal").hidden = true; $("bad-link").hidden = false; return;
+    }
+    $("hello").textContent = "Hej " + p.g + "!";
+    var opened = false;
+    $("present").addEventListener("click", function () {
+      if (opened) return;
+      var btn = this; btn.classList.remove("wiggle"); void btn.offsetWidth; btn.classList.add("wiggle");
+      setTimeout(function () {
+        opened = true; btn.classList.add("open"); btn.setAttribute("aria-label", "Paketet är öppnat");
+        $("tap-hint").hidden = true; $("pre-hint").hidden = true;
+        $("match").textContent = p.r;
+        var d = $("details"); d.innerHTML = "";
+        function add(html, txt) { var el = document.createElement("p"); if (html) { var s = document.createElement("span"); s.className = "pill"; s.textContent = txt; el.appendChild(s); } else { el.className = "note"; el.textContent = txt; } d.appendChild(el); }
+        if (p.b) add(true, "Budget: " + p.b);
+        if (p.d) add(true, "Utdelning: " + p.d);
+        if (p.m) add(false, "”" + p.m + "”");
+        $("revealed").hidden = false;
+      }, 450);
+    });
+  }
+
+  /* ---------- Arrangörsvy ---------- */
+  function showOrganizer() {
+    $("organizer").hidden = false;
+    var state = { names: ["", "", "", "", "", "", "", ""], excl: [], budget: "", date: "", msg: "", baseurl: "" };
+    try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved && saved.names) state = Object.assign(state, saved); } catch (e) {}
+    if (!state.baseurl && /^https?:/.test(location.href)) state.baseurl = location.href.split("#")[0];
+
+    function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+    function cleanNames() { var seen = {}, out = []; state.names.forEach(function (n) { n = n.trim(); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push(n); } }); return out; }
+
+    function renderNames() {
+      var box = $("names"); box.innerHTML = "";
+      state.names.forEach(function (n, i) {
+        var row = document.createElement("div"); row.className = "name-row";
+        var num = document.createElement("span"); num.className = "num"; num.textContent = (i + 1);
+        var inp = document.createElement("input"); inp.type = "text"; inp.id = "name-" + i; inp.value = n; inp.placeholder = "Namn"; inp.setAttribute("aria-label", "Deltagare " + (i + 1));
+        inp.addEventListener("input", function () { state.names[i] = inp.value; save(); renderExclOptions(); });
+        var del = document.createElement("button"); del.type = "button"; del.className = "icon-btn"; del.textContent = "×"; del.setAttribute("aria-label", "Ta bort rad " + (i + 1));
+        del.addEventListener("click", function () { state.names.splice(i, 1); save(); renderNames(); renderExcl(); });
+        row.appendChild(num); row.appendChild(inp); row.appendChild(del); box.appendChild(row);
+      });
+    }
+    function optionsHtml(sel) {
+      var frag = document.createDocumentFragment(), o = document.createElement("option"); o.value = ""; o.textContent = "Välj…"; frag.appendChild(o);
+      cleanNames().forEach(function (n) { var op = document.createElement("option"); op.value = n; op.textContent = n; if (n === sel) op.selected = true; frag.appendChild(op); });
+      return frag;
+    }
+    function renderExclOptions() {
+      document.querySelectorAll("#excls select").forEach(function (s) { var v = s.value; s.innerHTML = ""; s.appendChild(optionsHtml(v)); });
+    }
+    function renderExcl() {
+      var box = $("excls"); box.innerHTML = "";
+      state.excl.forEach(function (pair, i) {
+        var row = document.createElement("div"); row.className = "excl-row";
+        var a = document.createElement("select"), b = document.createElement("select");
+        a.id = "excl-a-" + i; b.id = "excl-b-" + i; a.setAttribute("aria-label", "Undantag " + (i + 1) + ", person A"); b.setAttribute("aria-label", "Undantag " + (i + 1) + ", person B");
+        a.appendChild(optionsHtml(pair[0])); b.appendChild(optionsHtml(pair[1]));
+        a.addEventListener("change", function () { state.excl[i][0] = a.value; save(); });
+        b.addEventListener("change", function () { state.excl[i][1] = b.value; save(); });
+        var mid = document.createElement("span"); mid.textContent = "och";
+        var del = document.createElement("button"); del.type = "button"; del.className = "icon-btn"; del.textContent = "×"; del.setAttribute("aria-label", "Ta bort undantag " + (i + 1));
+        del.addEventListener("click", function () { state.excl.splice(i, 1); save(); renderExcl(); });
+        row.appendChild(a); row.appendChild(mid); row.appendChild(b); row.appendChild(del); box.appendChild(row);
+      });
+    }
+    ["budget", "date", "msg", "baseurl"].forEach(function (k) {
+      var el = $(k); el.value = state[k] || "";
+      el.addEventListener("input", function () { state[k] = el.value; save(); });
+    });
+    $("add-name").addEventListener("click", function () { state.names.push(""); save(); renderNames(); var last = $("name-" + (state.names.length - 1)); if (last) last.focus(); });
+    $("add-excl").addEventListener("click", function () { state.excl.push(["", ""]); save(); renderExcl(); });
+    renderNames(); renderExcl();
+
+    function fail(t) { var e = $("err"); e.textContent = t; e.hidden = false; $("result-card").hidden = true; }
+
+    var copied = {};
+    function doDraw() {
+      $("err").hidden = true;
+      var names = cleanNames();
+      if (names.length < 3) return fail("Ni behöver vara minst tre personer för att det ska bli hemligt.");
+      var base = (state.baseurl || "").trim().split("#")[0];
+      if (!/^https?:\/\/\S+$/.test(base)) return fail("Klistra in sidans delade länk under steg 3 först. Den behövs för att bygga allas länkar.");
+      var forbidden = {};
+      state.excl.forEach(function (p) { if (p[0] && p[1] && p[0] !== p[1]) { forbidden[p[0] + "\u0000" + p[1]] = 1; forbidden[p[1] + "\u0000" + p[0]] = 1; } });
+      var recv = drawLots(names, forbidden);
+      if (!recv) return fail("Det går inte att lotta med de här undantagen. Ta bort något undantag och försök igen.");
+
+      copied = {};
+      var box = $("results"); box.innerHTML = "";
+      names.forEach(function (g, i) {
+        var link = base + "#" + encode({ g: g, r: recv[i], b: state.budget.trim(), d: state.date.trim(), m: state.msg.trim() });
+        var text = "Hej " + g + "! 🎅 Här är din lapp till hemliga tomten. Öppna den när ingen tittar: " + link;
+        var row = document.createElement("div"); row.className = "result";
+        var gift = document.createElement("span"); gift.className = "gift"; gift.textContent = "🎁"; gift.setAttribute("aria-hidden", "true");
+        var mid = document.createElement("div"); mid.style.minWidth = "0";
+        var who = document.createElement("div"); who.className = "who"; who.textContent = g;
+        var l = document.createElement("div"); l.className = "link"; l.textContent = "Lapp till " + g + " (hemlig)";
+        mid.appendChild(who); mid.appendChild(l);
+        var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Kopiera";
+        btn.setAttribute("aria-label", "Kopiera meddelande till " + g);
+        btn.addEventListener("click", function () {
+          function done() { copied[g] = 1; row.classList.add("copied"); btn.textContent = "Kopierad"; updCount(); toast("Kopierat! Klistra in i sms till " + g); }
+          try {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+          } catch (e) { fallback(text, done); }
+        });
+        row.appendChild(gift); row.appendChild(mid); row.appendChild(btn); box.appendChild(row);
+      });
+      function updCount() { $("copied-count").textContent = Object.keys(copied).length + " av " + names.length + " kopierade"; }
+      updCount();
+      $("result-card").hidden = false;
+      $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function fallback(text, done) {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) done(); else toast("Kunde inte kopiera. Markera och kopiera manuellt.");
+    }
+    $("draw").addEventListener("click", doDraw);
+    $("redraw").addEventListener("click", doDraw);
+  }
+
+  var code = (location.hash || "").replace(/^#/, "");
+  if (code) showRecipient(code); else showOrganizer();
+  addEventListener("hashchange", function () { location.reload(); });
+})();
+</script>
+</body>
+</html>
