@@ -270,19 +270,32 @@ footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
   /* ---------- Kodning av länkar (bara hex-tecken i #-delen) ---------- */
   function toHex(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0"); return s; }
   function fromHex(h) { if (!/^[0-9a-f]*$/.test(h) || h.length % 2) throw new Error("hex"); var b = new Uint8Array(h.length / 2); for (var i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; }
+  /* Kort format: 3 slumpbytes + förvrängd text "givare\nmottagare\nbudget\nhälsning", som base64url. */
+  function toB64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function fromB64(t) { if (!/^[A-Za-z0-9_-]+$/.test(t)) throw new Error("b64"); var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function scramble(data, key) { var out = new Uint8Array(data.length); for (var i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % 3] ^ ((i * 37) & 255); return out; }
   function encode(obj) {
-    var data = new TextEncoder().encode(JSON.stringify(obj));
-    var key = new Uint8Array(4); crypto.getRandomValues(key);
-    var out = new Uint8Array(data.length);
-    for (var i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % 4] ^ ((i * 37) & 255);
-    return "t" + toHex(key) + toHex(out);
+    var clean = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+    var text = [obj.g, obj.r, obj.b, obj.m].map(clean).join("\n");
+    var key = new Uint8Array(3); crypto.getRandomValues(key);
+    var data = scramble(new TextEncoder().encode(text), key);
+    var all = new Uint8Array(3 + data.length); all.set(key, 0); all.set(data, 3);
+    return toB64(all);
   }
   function decode(code) {
-    if (code.charAt(0) !== "t") throw new Error("prefix");
-    var key = fromHex(code.substr(1, 8)), data = fromHex(code.substr(9));
-    var out = new Uint8Array(data.length);
-    for (var i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % 4] ^ ((i * 37) & 255);
-    return JSON.parse(new TextDecoder().decode(out));
+    /* Äldre långa länkar (t + hex + JSON) fungerar fortfarande */
+    if (/^t[0-9a-f]+$/.test(code) && code.length % 2 === 1) {
+      try {
+        var k = fromHex(code.substr(1, 8)), d = fromHex(code.substr(9)), o = new Uint8Array(d.length);
+        for (var i = 0; i < d.length; i++) o[i] = d[i] ^ k[i % 4] ^ ((i * 37) & 255);
+        return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(o));
+      } catch (e) { /* inte gammalt format, prova det nya */ }
+    }
+    var all = fromB64(code);
+    if (all.length < 5) throw new Error("kort");
+    var parts = new TextDecoder("utf-8", { fatal: true }).decode(scramble(all.subarray(3), all.subarray(0, 3))).split("\n");
+    if (parts.length !== 4) throw new Error("format");
+    return { g: parts[0], r: parts[1], b: parts[2], m: parts[3] };
   }
 
   /* ---------- Lottning ---------- */
