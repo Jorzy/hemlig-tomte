@@ -436,7 +436,7 @@ footer { text-align: center; color: var(--snow-dim); font-size: .85rem; }
       var box = $("results"); box.innerHTML = "";
       names.forEach(function (g, i) {
         var link = base + "#" + encode({ g: g, r: recv[i], b: state.budget.trim(), m: state.msg.trim() });
-        var text = "Hej " + g + "! 🎅 Här är länk till secret santa. Öppna den när ingen tittar: " + link;
+        var text = "Hej " + g + "! 🎅 Här är en länk till årets secret santa. Öppna den när ingen tittar: " + link;
         var row = document.createElement("div"); row.className = "result";
         var gift = document.createElement("span"); gift.className = "gift"; gift.textContent = "🎁"; gift.setAttribute("aria-hidden", "true");
         var mid = document.createElement("div"); mid.style.minWidth = "0";
